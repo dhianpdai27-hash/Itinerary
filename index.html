@@ -1,258 +1,506 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BUMDes MANDIRI - PDF Version</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <style>
-        body { background-color: #f8fafc; padding-bottom: 90px; }
-        .app-card { background: white; border-radius: 12px; padding: 15px; border: 1px solid #e2e8f0; margin-bottom: 15px; }
-        .tab { display: none; }
-        .tab.active { display: block; }
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; border-top: 1px solid #e2e8f0; height: 75px; z-index: 1000; }
-        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #64748b; border: none; background: none; }
-        .nav-item.active { color: #2563eb; }
-    </style>
-</head>
-<body>
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BEM Undip - Trip Malang</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&amp;family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
 
-<div class="p-3">
-    <div class="bg-dark text-white p-4 rounded-4 mb-4 shadow">
-        <h4 class="fw-bold mb-0 text-info">BUMDes MANDIRI</h4>
-        <small id="tgl-info"></small>
-        <hr class="opacity-25">
-        <div class="d-flex justify-content-between text-warning fw-bold">
-            <small>Saldo Bersih:</small>
-            <h5 id="dash-saldo">Rp 0</h5>
-        </div>
+    .font-heading { font-family: 'Syne', sans-serif; }
+    .font-body { font-family: 'DM Sans', sans-serif; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .anim-fade { animation: fadeUp 0.6s ease forwards; opacity: 0; }
+    .anim-slide { animation: slideIn 0.5s ease forwards; opacity: 0; }
+
+    .timeline-line {
+      position: absolute;
+      left: 20px;
+      top: 40px;
+      bottom: 0;
+      width: 3px;
+      border-radius: 2px;
+    }
+    .timeline-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      position: absolute;
+      left: 14px;
+      top: 6px;
+      border: 3px solid;
+      z-index: 2;
+    }
+    .card-hover {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+    }
+    .price-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .price-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      opacity: 0.08;
+    }
+    .tab-btn {
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .tab-btn.active {
+      border-bottom-width: 3px;
+    }
+    .grain-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 50;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .emoji-float {
+      display: inline-block;
+      animation: floaty 3s ease-in-out infinite;
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .scroll-wrapper {
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-body">
+  <div class="grain-overlay"></div>
+  <div id="app" class="scroll-wrapper w-full" style="background: #0f0f0f;">
+   <!-- HERO -->
+   <header id="hero-section" class="relative w-full overflow-hidden" style="background: linear-gradient(135deg, #0f0f0f 0%, #1a1a2e 50%, #16213e 100%);">
+    <div class="absolute inset-0" style="background: radial-gradient(circle at 70% 30%, rgba(255,107,53,0.15), transparent 60%), radial-gradient(circle at 20% 80%, rgba(255,199,0,0.1), transparent 50%);"></div>
+    <div class="relative max-w-4xl mx-auto px-6 py-16 md:py-24 text-center">
+     <div class="anim-fade" style="animation-delay: 0.1s;">
+      <span class="badge" style="background: rgba(255,107,53,0.15); color: #FF6B35;"> <span class="emoji-float">🎒</span> Study Tour 2026 </span>
+     </div>
+     <h1 id="main-title" class="font-heading text-4xl md:text-6xl font-800 mt-6 leading-tight anim-fade" style="animation-delay: 0.2s; color: #FAFAFA;">MALANG — BATU<br>
+       ADVENTURE</h1>
+     <p id="subtitle" class="text-lg md:text-xl mt-4 anim-fade" style="animation-delay: 0.35s; color: rgba(255,255,255,0.6);">BEM Undip • 80–90 Pax</p>
+     <div class="flex flex-wrap justify-center gap-4 mt-8 anim-fade" style="animation-delay: 0.5s;">
+      <div class="flex items-center gap-2 px-4 py-2 rounded-xl" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);">
+       <i data-lucide="calendar" style="width:18px;height:18px;color:#FF6B35;"></i> <span style="color: rgba(255,255,255,0.8); font-size:14px;">Agustus / September 2026</span>
+      </div>
+      <div class="flex items-center gap-2 px-4 py-2 rounded-xl" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);">
+       <i data-lucide="map-pin" style="width:18px;height:18px;color:#FF6B35;"></i> <span style="color: rgba(255,255,255,0.8); font-size:14px;">Semarang → Malang → Batu</span>
+      </div>
+      <div class="flex items-center gap-2 px-4 py-2 rounded-xl" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);">
+       <i data-lucide="clock" style="width:18px;height:18px;color:#FF6B35;"></i> <span style="color: rgba(255,255,255,0.8); font-size:14px;">2 Hari 1 Malam</span>
+      </div>
+     </div>
     </div>
-
-    <div id="tab-kasir" class="tab active">
-        <div class="app-card">
-            <label class="small fw-bold text-muted">PETUGAS ADMIN</label>
-            <input type="text" id="admin" class="form-control mb-2" placeholder="Nama Admin">
-            <div class="row g-2">
-                <div class="col-6">
-                    <label class="small fw-bold text-muted">BERAT (KG)</label>
-                    <input type="number" id="berat" class="form-control" placeholder="0.0" oninput="hitung()">
-                </div>
-                <div class="col-6">
-                    <label class="small fw-bold text-muted">HARGA (RP)</label>
-                    <input type="number" id="harga" class="form-control" placeholder="25000" oninput="hitung()">
-                </div>
-            </div>
-        </div>
-        <div class="app-card bg-primary text-white text-center">
-            <small class="opacity-75">TOTAL BAYAR</small>
-            <h2 id="total-display" class="fw-bold">Rp 0</h2>
-        </div>
-        <button onclick="simpanTrx()" class="btn btn-dark w-100 py-3 fw-bold">SIMPAN & DOWNLOAD NOTA (PDF)</button>
+   </header><!-- DAY TABS -->
+   <nav class="sticky top-0 z-30 w-full" style="background: rgba(15,15,15,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.06);">
+    <div class="max-w-4xl mx-auto flex">
+     <button id="tab-day1" class="tab-btn active flex-1 py-4 font-heading font-700 text-sm tracking-wider text-center" style="color: #FF6B35; border-bottom-color: #FF6B35;" onclick="switchDay(1)"> DAY 1 — MALANG </button> <button id="tab-day2" class="tab-btn flex-1 py-4 font-heading font-700 text-sm tracking-wider text-center" style="color: rgba(255,255,255,0.35);" onclick="switchDay(2)"> DAY 2 — BATU </button> <button id="tab-price" class="tab-btn flex-1 py-4 font-heading font-700 text-sm tracking-wider text-center" style="color: rgba(255,255,255,0.35);" onclick="switchDay(3)"> 💰 HARGA </button>
     </div>
-
-    <div id="tab-biaya" class="tab">
-        <div class="app-card border-start border-danger border-4">
-            <h6 class="fw-bold text-danger">INPUT PENGELUARAN</h6>
-            <input type="text" id="ket-biaya" class="form-control mb-2" placeholder="Keterangan">
-            <input type="number" id="nom-biaya" class="form-control mb-3" placeholder="Nominal Rp">
-            <button onclick="simpanBiaya()" class="btn btn-danger w-100 fw-bold">SIMPAN BIAYA</button>
+   </nav><!-- CONTENT -->
+   <main class="max-w-4xl mx-auto px-4 md:px-6 py-10">
+    <!-- DAY 1 -->
+    <section id="day1" class="">
+     <div class="flex items-center gap-3 mb-8">
+      <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-heading font-800 text-lg" style="background: linear-gradient(135deg, #FF6B35, #f7931e); color: #fff;">
+       1
+      </div>
+      <div>
+       <h2 class="font-heading font-700 text-xl" style="color: #FAFAFA;">Hari Pertama</h2>
+       <p style="color: rgba(255,255,255,0.4); font-size: 13px;">Semarang → Malang City Tour</p>
+      </div>
+     </div>
+     <div class="relative pl-12 space-y-6">
+      <div class="timeline-line" style="background: linear-gradient(to bottom, #FF6B35, rgba(255,107,53,0.1));"></div>
+      <div class="relative anim-slide" style="animation-delay:0.1s">
+       <div class="timeline-dot" style="background: #0f0f0f; border-color: #FF6B35;"></div>
+       <div class="card-hover rounded-2xl p-5" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+        <div class="flex items-start gap-3">
+         <span class="text-2xl emoji-float">🚌</span>
+         <div>
+          <span class="badge mb-2" style="background:rgba(255,107,53,0.12);color:#FF6B35;">Pagi</span>
+          <h3 class="font-heading font-700 mt-1" style="color:#FAFAFA;">Meeting Point &amp; Berangkat!</h3>
+          <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:4px;">Penjemputan oleh tim Lian Tour di lokasi yang sudah ditentukan. Let's gooo! 🔥</p>
+         </div>
         </div>
-        <h6 class="fw-bold small text-muted px-2">DAFTAR BIAYA</h6>
-        <div id="list-biaya-full"></div>
-    </div>
-
-    <div id="tab-riwayat" class="tab">
-        <h6 class="fw-bold small text-muted px-2">RIWAYAT TRANSAKSI (KG & HARGA)</h6>
-        <div id="list-riwayat"></div>
-    </div>
-
-    <div id="tab-laporan" class="tab">
-        <div class="app-card border-top border-dark border-4">
-            <h6 class="fw-bold small">LAPORAN HARIAN</h6>
-            <input type="date" id="tgl-lap" class="form-control mb-2" onchange="updateLaporan()">
-            <div id="res-harian" class="p-2 bg-light rounded small fw-bold mb-2">Pilih Tanggal</div>
-            <button onclick="cetakLaporan('Harian')" class="btn btn-dark btn-sm w-100">SIMPAN LAPORAN PDF</button>
+       </div>
+      </div>
+      <div class="relative anim-slide" style="animation-delay:0.2s">
+       <div class="timeline-dot" style="background: #0f0f0f; border-color: #FF6B35;"></div>
+       <div class="card-hover rounded-2xl p-5" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+        <div class="flex items-start gap-3">
+         <span class="text-2xl emoji-float" style="animation-delay:0.5s">🛣️</span>
+         <div>
+          <span class="badge mb-2" style="background:rgba(255,199,0,0.12);color:#FFC700;">Perjalanan</span>
+          <h3 class="font-heading font-700 mt-1" style="color:#FAFAFA;">Road Trip ke Malang</h3>
+          <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:4px;">Nikmati perjalanan bareng temen-temen. Siapkan playlist &amp; snack! 🎶</p>
+         </div>
         </div>
-        <div class="app-card border-top border-primary border-4">
-            <h6 class="fw-bold small text-primary">LAPORAN BULANAN</h6>
-            <input type="month" id="bln-lap" class="form-control mb-2" onchange="updateLaporan()">
-            <div id="res-bulanan" class="p-2 bg-light rounded small fw-bold mb-2 text-primary">Pilih Bulan</div>
-            <button onclick="cetakLaporan('Bulanan')" class="btn btn-primary btn-sm w-100">SIMPAN LAPORAN PDF</button>
+       </div>
+      </div>
+      <div class="relative anim-slide" style="animation-delay:0.3s">
+       <div class="timeline-dot" style="background: #0f0f0f; border-color: #FF6B35;"></div>
+       <div class="card-hover rounded-2xl p-5" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+        <div class="flex items-start gap-3">
+         <span class="text-2xl emoji-float" style="animation-delay:1s">🍛</span>
+         <div>
+          <span class="badge mb-2" style="background:rgba(76,175,80,0.12);color:#4CAF50;">Siang</span>
+          <h3 class="font-heading font-700 mt-1" style="color:#FAFAFA;">Makan Siang di Local Resto</h3>
+          <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:4px;">Isi perut dulu sebelum lanjut explore! Kuliner lokal Malang yang mantap 👌</p>
+         </div>
         </div>
-    </div>
-
-    <div id="tab-opsi" class="tab">
-        <div class="app-card">
-            <button onclick="exportExcel()" class="btn btn-success w-100 py-3 fw-bold mb-4">BACKUP KE EXCEL</button>
-            <div class="border-top pt-3">
-                <p class="small fw-bold text-center text-muted">RESTORE DATA</p>
-                <input type="file" id="file-import" class="form-control mb-2">
-                <button onclick="importExcel()" class="btn btn-outline-secondary w-100 btn-sm">PROSES IMPORT</button>
-            </div>
+       </div>
+      </div>
+      <div class="relative anim-slide" style="animation-delay:0.4s">
+       <div class="timeline-dot" style="background: #0f0f0f; border-color: #FF6B35;"></div>
+       <div class="card-hover rounded-2xl p-5" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+        <div class="flex items-start gap-3">
+         <span class="text-2xl emoji-float" style="animation-delay:1.5s">🏛️</span>
+         <div>
+          <span class="badge mb-2" style="background:rgba(33,150,243,0.12);color:#2196F3;">Kunjungan</span>
+          <h3 class="font-heading font-700 mt-1" style="color:#FAFAFA;">Kunjungan ke Universitas Brawijaya</h3>
+          <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:4px;">Campus tour &amp; sharing session. Networking bareng civitas UB! 🤝</p>
+         </div>
         </div>
-        <button onclick="resetData()" class="btn btn-link text-danger w-100 mt-5 opacity-25">Reset Semua Data</button>
+       </div>
+      </div>
+      <div class="relative anim-slide" style="animation-delay:0.5s">
+       <div class="timeline-dot" style="background: #0f0f0f; border-color: #FF6B35;"></div>
+       <div class="card-hover rounded-2xl p-5" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+        <div class="flex items-start gap-3">
+         <span class="text-2xl emoji-float" style="animation-delay:2s">🛍️</span>
+         <div>
+          <span class="badge mb-2" style="background:rgba(156,39,176,0.12);color:#CE93D8;">Malam</span>
+          <h3 class="font-heading font-700 mt-1" style="color:#FAFAFA;">Makan Malam &amp; Belanja Oleh-oleh</h3>
+          <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:4px;">Dinner + borong oleh-oleh khas Malang. Jangan lupa keripik tempe! 😋</p>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="relative anim-slide" style="animation-delay:0.6s">
+       <div class="timeline-dot" style="background: #0f0f0f; border-color: #FF6B35;"></div>
+       <div class="card-hover rounded-2xl p-5" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+        <div class="flex items-start gap-3">
+         <span class="text-2xl emoji-float" style="animation-delay:2.5s">🏨</span>
+         <div>
+          <span class="badge mb-2" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.6);">Malam</span>
+          <h3 class="font-heading font-700 mt-1" style="color:#FAFAFA;">Check-in Hotel + Free Program</h3>
+          <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:4px;">Istirahat atau explore malam Kota Batu. It's your time! ✨</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- DAY 2 -->
+    <section id="day2" class="hidden">
+     <div class="flex items-center gap-3 mb-8">
+      <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-heading font-800 text-lg" style="background: linear-gradient(135deg, #2196F3, #00BCD4); color: #fff;">
+       2
+      </div>
+      <div>
+       <h2 class="font-heading font-700 text-xl" style="color: #FAFAFA;">Hari Kedua</h2>
+       <p style="color: rgba(255,255,255,0.4); font-size: 13px;">Batu → Wisata → Pulang ke Semarang</p>
+      </div>
+     </div>
+     <div class="relative pl-12 space-y-6">
+      <div class="timeline-line" style="background: linear-gradient(to bottom, #2196F3, rgba(33,150,243,0.1));"></div>
+      <div class="relative anim-slide" style="animation-delay:0.1s">
+       <div class="timeline-dot" style="background: #0f0f0f; border-color: #2196F3;"></div>
+       <div class="card-hover rounded-2xl p-5" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+        <div class="flex items-start gap-3">
+         <span class="text-2xl emoji-float">☀️</span>
+         <div>
+          <span class="badge mb-2" style="background:rgba(255,199,0,0.12);color:#FFC700;">Pagi</span>
+          <h3 class="font-heading font-700 mt-1" style="color:#FAFAFA;">Breakfast &amp; Check Out</h3>
+          <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:4px;">Sarapan di hotel, pack barang-barang, siap-siap adventure hari ini! 💪</p>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="relative anim-slide" style="animation-delay:0.2s">
+       <div class="timeline-dot" style="background: #0f0f0f; border-color: #2196F3;"></div>
+       <div class="card-hover rounded-2xl p-5" style="background: rgba(33,150,243,0.06); border: 1px solid rgba(33,150,243,0.15);">
+        <div class="flex items-start gap-3">
+         <span class="text-2xl emoji-float" style="animation-delay:0.5s">🎢</span>
+         <div>
+          <span class="badge mb-2" style="background:rgba(33,150,243,0.15);color:#64B5F6;">⭐ Highlight</span>
+          <h3 class="font-heading font-700 text-lg mt-1" style="color:#FAFAFA;">Jatim Park 2</h3>
+          <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:4px;">Museum Satwa, Batu Secret Zoo, dan masih banyak lagi! Seru banget buat foto-foto 📸</p>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="relative anim-slide" style="animation-delay:0.3s">
+       <div class="timeline-dot" style="background: #0f0f0f; border-color: #2196F3;"></div>
+       <div class="card-hover rounded-2xl p-5" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+        <div class="flex items-start gap-3">
+         <span class="text-2xl emoji-float" style="animation-delay:1s">🍜</span>
+         <div>
+          <span class="badge mb-2" style="background:rgba(76,175,80,0.12);color:#4CAF50;">Siang</span>
+          <h3 class="font-heading font-700 mt-1" style="color:#FAFAFA;">Makan Siang &amp; Oleh-oleh Batu</h3>
+          <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:4px;">Terakhir kalinya borong! Pusat oleh-oleh khas Batu 🎁</p>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="relative anim-slide" style="animation-delay:0.4s">
+       <div class="timeline-dot" style="background: #0f0f0f; border-color: #2196F3;"></div>
+       <div class="card-hover rounded-2xl p-5" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+        <div class="flex items-start gap-3">
+         <span class="text-2xl emoji-float" style="animation-delay:1.5s">🚌</span>
+         <div>
+          <span class="badge mb-2" style="background:rgba(255,199,0,0.12);color:#FFC700;">Sore</span>
+          <h3 class="font-heading font-700 mt-1" style="color:#FAFAFA;">Perjalanan Pulang ke Semarang</h3>
+          <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:4px;">Bye Malang! 👋 Perjalanan kembali ke Semarang dimulai.</p>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="relative anim-slide" style="animation-delay:0.5s">
+       <div class="timeline-dot" style="background: #0f0f0f; border-color: #2196F3;"></div>
+       <div class="card-hover rounded-2xl p-5" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+        <div class="flex items-start gap-3">
+         <span class="text-2xl emoji-float" style="animation-delay:2s">🍽️</span>
+         <div>
+          <span class="badge mb-2" style="background:rgba(156,39,176,0.12);color:#CE93D8;">Malam</span>
+          <h3 class="font-heading font-700 mt-1" style="color:#FAFAFA;">Makan Malam di Ngawi</h3>
+          <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:4px;">Pit stop makan malam sebelum lanjut perjalanan 🛣️</p>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="relative anim-slide" style="animation-delay:0.6s">
+       <div class="timeline-dot" style="background: #0f0f0f; border-color: #2196F3;"></div>
+       <div class="card-hover rounded-2xl p-5" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+        <div class="flex items-start gap-3">
+         <span class="text-2xl emoji-float" style="animation-delay:2.5s">🏠</span>
+         <div>
+          <span class="badge mb-2" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.6);">Sampai</span>
+          <h3 class="font-heading font-700 mt-1" style="color:#FAFAFA;">Tiba di Semarang — Tour Selesai!</h3>
+          <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:4px;">Sampai rumah dengan selamat. Memories for life! 💖</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- PRICING -->
+    <section id="pricing" class="hidden">
+     <div class="flex items-center gap-3 mb-8">
+      <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background: linear-gradient(135deg, #FFC700, #FF6B35);">
+       💰
+      </div>
+      <div>
+       <h2 class="font-heading font-700 text-xl" style="color: #FAFAFA;">Paket Harga</h2>
+       <p style="color: rgba(255,255,255,0.4); font-size: 13px;">Kunjungan &amp; Wisata Batu Malang</p>
+      </div>
+     </div>
+     <div class="grid md:grid-cols-2 gap-5 mb-10">
+      <div class="price-card card-hover rounded-2xl p-6" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+       <span class="badge" style="background:rgba(255,107,53,0.12);color:#FF6B35;">80 Orang</span>
+       <div class="mt-4">
+        <span class="font-heading font-800 text-3xl" style="color:#FAFAFA;">Rp 975.000</span> <span style="color:rgba(255,255,255,0.4);font-size:14px;"> / pax</span>
+       </div>
+       <p style="color:rgba(255,255,255,0.4);font-size:13px;margin-top:8px;">Total estimasi: Rp 78.000.000</p>
+      </div>
+      <div class="price-card card-hover rounded-2xl p-6" style="background: linear-gradient(135deg, rgba(255,107,53,0.08), rgba(255,199,0,0.05)); border: 1px solid rgba(255,107,53,0.2);">
+       <div class="flex items-center gap-2">
+        <span class="badge" style="background:rgba(76,175,80,0.15);color:#4CAF50;">🔥 Best Value</span> <span class="badge" style="background:rgba(255,199,0,0.12);color:#FFC700;">90 Orang</span>
+       </div>
+       <div class="mt-4">
+        <span class="font-heading font-800 text-3xl" style="color:#FAFAFA;">Rp 925.000</span> <span style="color:rgba(255,255,255,0.4);font-size:14px;"> / pax</span>
+       </div>
+       <p style="color:rgba(255,255,255,0.4);font-size:13px;margin-top:8px;">Total estimasi: Rp 83.250.000 · Hemat Rp 50K/orang!</p>
+      </div>
+     </div><!-- Included -->
+     <div class="rounded-2xl p-6 mb-5" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);">
+      <h3 class="font-heading font-700 mb-4" style="color:#FAFAFA;"><span style="color:#4CAF50;">✓</span> Yang Termasuk</h3>
+      <div class="grid sm:grid-cols-2 gap-3">
+       <div class="flex items-start gap-2"><i data-lucide="bus" style="width:16px;height:16px;color:#4CAF50;flex-shrink:0;margin-top:2px;"></i><span style="color:rgba(255,255,255,0.6);font-size:14px;">Bus Pariwisata Bigbus (Driver, BBM, Parkir, Toll)</span>
+       </div>
+       <div class="flex items-start gap-2"><i data-lucide="bed-double" style="width:16px;height:16px;color:#4CAF50;flex-shrink:0;margin-top:2px;"></i><span style="color:rgba(255,255,255,0.6);font-size:14px;">Hotel 1 malam (1 kamar 3 orang)</span>
+       </div>
+       <div class="flex items-start gap-2"><i data-lucide="utensils" style="width:16px;height:16px;color:#4CAF50;flex-shrink:0;margin-top:2px;"></i><span style="color:rgba(255,255,255,0.6);font-size:14px;">Makan 4x selama tour</span>
+       </div>
+       <div class="flex items-start gap-2"><i data-lucide="ticket" style="width:16px;height:16px;color:#4CAF50;flex-shrink:0;margin-top:2px;"></i><span style="color:rgba(255,255,255,0.6);font-size:14px;">Tiket objek wisata</span>
+       </div>
+       <div class="flex items-start gap-2"><i data-lucide="droplets" style="width:16px;height:16px;color:#4CAF50;flex-shrink:0;margin-top:2px;"></i><span style="color:rgba(255,255,255,0.6);font-size:14px;">Air mineral</span>
+       </div>
+       <div class="flex items-start gap-2"><i data-lucide="user-check" style="width:16px;height:16px;color:#4CAF50;flex-shrink:0;margin-top:2px;"></i><span style="color:rgba(255,255,255,0.6);font-size:14px;">Tour Leader</span>
+       </div>
+       <div class="flex items-start gap-2"><i data-lucide="camera" style="width:16px;height:16px;color:#4CAF50;flex-shrink:0;margin-top:2px;"></i><span style="color:rgba(255,255,255,0.6);font-size:14px;">Dokumentasi</span>
+       </div>
+      </div>
+     </div><!-- Not Included -->
+     <div class="rounded-2xl p-6" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+      <h3 class="font-heading font-700 mb-4" style="color:#FAFAFA;"><span style="color:rgba(255,255,255,0.3);">✗</span> Tidak Termasuk</h3>
+      <div class="space-y-2">
+       <div class="flex items-start gap-2"><i data-lucide="x" style="width:14px;height:14px;color:rgba(255,255,255,0.25);flex-shrink:0;margin-top:3px;"></i><span style="color:rgba(255,255,255,0.4);font-size:14px;">Makanan &amp; minuman tambahan di luar paket</span>
+       </div>
+       <div class="flex items-start gap-2"><i data-lucide="x" style="width:14px;height:14px;color:rgba(255,255,255,0.25);flex-shrink:0;margin-top:3px;"></i><span style="color:rgba(255,255,255,0.4);font-size:14px;">Keperluan pribadi (telepon, laundry, room service, dll)</span>
+       </div>
+      </div>
+     </div>
+    </section>
+   </main><!-- Footer -->
+   <footer class="text-center py-8 px-4" style="border-top: 1px solid rgba(255,255,255,0.05);">
+    <p class="font-heading font-600" style="color:rgba(255,255,255,0.25);font-size:12px;">Organized by Lian Tour × BEM Undip 2026</p>
+   </footer><!-- Footer -->
+   <footer class="text-center py-8 px-4" style="border-top: 1px solid rgba(255,255,255,0.05);">
+    <div class="max-w-4xl mx-auto">
+     <p class="font-heading font-600" style="color:rgba(255,255,255,0.25);font-size:12px;">Organized by Lian Tour × BEM Undip 2026</p>
+     <div class="mt-6 rounded-xl p-4" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-6 text-sm">
+       <div>
+        <p style="color:rgba(255,255,255,0.4);font-size:12px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Tour Operator</p>
+        <p class="font-heading font-700" style="color:#FF6B35;font-size:16px;">LIAN TOUR Semarang</p>
+       </div>
+       <div style="width:1px;height:30px;background:rgba(255,255,255,0.1);"></div>
+       <div>
+        <p style="color:rgba(255,255,255,0.4);font-size:12px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Contact Person</p>
+        <p class="font-heading font-600" style="color:#FAFAFA;font-size:14px;">Bp. Yuli</p>
+       </div>
+       <div style="width:1px;height:30px;background:rgba(255,255,255,0.1);"></div>
+       <div>
+        <p style="color:rgba(255,255,255,0.4);font-size:12px;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Phone</p><a href="tel:082133237818" style="color:#FF6B35;font-weight:600;text-decoration:none;font-size:14px;font-family:'DM Sans',sans-serif;" class="hover:opacity-80 transition-opacity">0821 3323 7818</a>
+       </div>
+      </div>
+     </div>
     </div>
-</div>
+   </footer>
+  </div>
+  <script>
+    // Tab switching
+    function switchDay(tab) {
+      const day1 = document.getElementById('day1');
+      const day2 = document.getElementById('day2');
+      const pricing = document.getElementById('pricing');
+      const t1 = document.getElementById('tab-day1');
+      const t2 = document.getElementById('tab-day2');
+      const tp = document.getElementById('tab-price');
 
-<nav class="bottom-nav shadow-lg">
-    <button class="nav-item active" onclick="nav('kasir', this)">🛒 KASIR</button>
-    <button class="nav-item" onclick="nav('biaya', this)">💸 BIAYA</button>
-    <button class="nav-item" onclick="nav('riwayat', this)">📋 RIWAYAT</button>
-    <button class="nav-item" onclick="nav('laporan', this)">📊 LAPORAN</button>
-    <button class="nav-item" onclick="nav('opsi', this)">⚙️ OPSI</button>
-</nav>
+      [day1, day2, pricing].forEach(s => s.classList.add('hidden'));
+      [t1, t2, tp].forEach(t => {
+        t.classList.remove('active');
+        t.style.color = 'rgba(255,255,255,0.35)';
+        t.style.borderBottomColor = 'transparent';
+      });
 
-<script>
-    const { jsPDF } = window.jspdf;
-    let db_trx = JSON.parse(localStorage.getItem('db_final_v21_trx')) || [];
-    let db_biaya = JSON.parse(localStorage.getItem('db_final_v21_biaya')) || [];
+      const activeColor = tab === 1 ? '#FF6B35' : tab === 2 ? '#2196F3' : '#FFC700';
+      if (tab === 1) { day1.classList.remove('hidden'); t1.classList.add('active'); t1.style.color = activeColor; t1.style.borderBottomColor = activeColor; }
+      if (tab === 2) { day2.classList.remove('hidden'); t2.classList.add('active'); t2.style.color = activeColor; t2.style.borderBottomColor = activeColor; }
+      if (tab === 3) { pricing.classList.remove('hidden'); tp.classList.add('active'); tp.style.color = activeColor; tp.style.borderBottomColor = activeColor; }
 
-    window.onload = () => {
-        document.getElementById('tgl-info').innerText = new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
-        updateDashboard();
-        renderBiaya();
+      // Re-trigger animations
+      const target = tab === 1 ? day1 : tab === 2 ? day2 : pricing;
+      target.querySelectorAll('.anim-slide, .anim-fade').forEach(el => {
+        el.style.animation = 'none';
+        el.offsetHeight;
+        el.style.animation = '';
+      });
+    }
+
+    // Element SDK
+    const defaultConfig = {
+      main_title: 'MALANG — BATU\nADVENTURE',
+      subtitle: 'BEM Undip • 80–90 Pax',
+      background_color: '#0f0f0f',
+      surface_color: '#1a1a2e',
+      text_color: '#FAFAFA',
+      accent_color: '#FF6B35',
+      secondary_accent: '#2196F3',
+      font_family: 'Syne',
+      font_size: 16
     };
 
-    function nav(s, el) {
-        document.querySelectorAll('.tab').forEach(x => x.style.display = 'none');
-        document.getElementById('tab-' + s).style.display = 'block';
-        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-        el.classList.add('active');
-        if(s === 'riwayat') renderRiwayat();
-        if(s === 'biaya') renderBiaya();
+    function applyConfig(config) {
+      const c = { ...defaultConfig, ...config };
+      const titleEl = document.getElementById('main-title');
+      const subEl = document.getElementById('subtitle');
+      if (titleEl) titleEl.textContent = c.main_title;
+      if (subEl) subEl.textContent = c.subtitle;
+
+      document.getElementById('app').style.background = c.background_color;
+
+      document.querySelectorAll('.font-heading').forEach(el => {
+        el.style.fontFamily = `${c.font_family}, Syne, sans-serif`;
+      });
+      document.querySelectorAll('.font-body, p, span').forEach(el => {
+        el.style.fontFamily = `DM Sans, sans-serif`;
+      });
     }
 
-    function hitung() {
-        const t = (Number(document.getElementById('berat').value) || 0) * (Number(document.getElementById('harga').value) || 0);
-        document.getElementById('total-display').innerText = "Rp " + t.toLocaleString();
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => applyConfig(config),
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+            { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+            { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+            { get: () => config.accent_color || defaultConfig.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } },
+            { get: () => config.secondary_accent || defaultConfig.secondary_accent, set: (v) => { config.secondary_accent = v; window.elementSdk.setConfig({ secondary_accent: v }); } },
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['main_title', config.main_title || defaultConfig.main_title],
+          ['subtitle', config.subtitle || defaultConfig.subtitle]
+        ])
+      });
     }
 
-    function updateDashboard() {
-        const h = new Date().toISOString().slice(0,10);
-        const o = db_trx.filter(x => x.tgl.startsWith(h)).reduce((a,b) => a + b.total, 0);
-        const b = db_biaya.filter(x => x.tgl.startsWith(h)).reduce((a,b) => a + b.nominal, 0);
-        document.getElementById('dash-saldo').innerText = "Rp " + (o - b).toLocaleString();
-    }
-
-    // FUNGSI BUAT PDF (PENGGANTI PRINT YANG GAGAL)
-    function buatPDF(judul, isiTeks) {
-        const doc = new jsPDF({ unit: 'mm', format: [80, 150] }); // Ukuran kertas thermal
-        doc.setFont("courier", "bold");
-        doc.text("BUMDes MANDIRI", 40, 10, { align: "center" });
-        doc.setFontSize(10);
-        doc.text(new Date().toLocaleString(), 40, 16, { align: "center" });
-        doc.text("--------------------------", 40, 22, { align: "center" });
-        
-        let y = 30;
-        isiTeks.forEach(line => {
-            doc.text(line, 5, y);
-            y += 7;
-        });
-
-        doc.text("--------------------------", 40, y+5, { align: "center" });
-        doc.text("Terima Kasih", 40, y+12, { align: "center" });
-        doc.save(`${judul}.pdf`);
-    }
-
-    function simpanTrx() {
-        const adm = document.getElementById('admin').value || 'Petugas';
-        const kg = Number(document.getElementById('berat').value);
-        const hrg = Number(document.getElementById('harga').value);
-        if(!kg) return alert("Isi Berat!");
-
-        const item = { id: Date.now(), tgl: new Date().toISOString(), adm, kg, hrg, total: kg * hrg };
-        db_trx.push(item);
-        localStorage.setItem('db_final_v21_trx', JSON.stringify(db_trx));
-
-        const rincian = [
-            `Admin  : ${item.adm}`,
-            `Berat  : ${item.kg} Kg`,
-            `Harga  : Rp ${item.hrg.toLocaleString()}`,
-            ` `,
-            `TOTAL  : Rp ${item.total.toLocaleString()}`
-        ];
-        buatPDF("Nota_BUMDes", rincian);
-        
-        document.getElementById('berat').value = ""; hitung(); updateDashboard();
-    }
-
-    function simpanBiaya() {
-        const ket = document.getElementById('ket-biaya').value;
-        const nom = Number(document.getElementById('nom-biaya').value);
-        if(!nom) return alert("Isi nominal!");
-        db_biaya.push({ id: Date.now(), tgl: new Date().toISOString(), ket, nominal: nom });
-        localStorage.setItem('db_final_v21_biaya', JSON.stringify(db_biaya));
-        document.getElementById('ket-biaya').value = ""; document.getElementById('nom-biaya').value = "";
-        renderBiaya(); updateDashboard();
-    }
-
-    function renderBiaya() {
-        document.getElementById('list-biaya-full').innerHTML = db_biaya.slice().reverse().map(b => `
-            <div class="app-card d-flex justify-content-between py-2 border-end border-danger border-4">
-                <div><b class="small text-uppercase">${b.ket}</b><br><small class="text-muted">${b.tgl.slice(0,10)}</small></div>
-                <b class="text-danger">Rp ${b.nominal.toLocaleString()}</b>
-            </div>`).join('') || '<p class="text-center small py-3">Kosong</p>';
-    }
-
-    function renderRiwayat() {
-        document.getElementById('list-riwayat').innerHTML = db_trx.slice().reverse().map(x => `
-            <div class="app-card shadow-sm">
-                <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
-                    <div><b class="small text-uppercase">${x.adm}</b><br><small class="text-muted">${x.tgl.replace('T',' ').slice(0,16)}</small></div>
-                    <b class="text-primary">Rp ${x.total.toLocaleString()}</b>
-                </div>
-                <div class="d-flex justify-content-between small fw-bold text-secondary">
-                    <span>${x.kg} Kg</span>
-                    <span>@ Rp ${x.hrg.toLocaleString()}</span>
-                </div>
-            </div>`).join('') || '<p class="text-center small py-5">Kosong</p>';
-    }
-
-    function updateLaporan() {
-        const d = document.getElementById('tgl-lap').value;
-        const m = document.getElementById('bln-lap').value;
-        if(d) {
-            const o = db_trx.filter(x => x.tgl.startsWith(d)).reduce((a,b)=>a+b.total,0);
-            const b = db_biaya.filter(x => x.tgl.startsWith(d)).reduce((a,b)=>a+b.nominal,0);
-            document.getElementById('res-harian').innerHTML = `Laba: Rp ${(o-b).toLocaleString()}`;
-        }
-        if(m) {
-            const oM = db_trx.filter(x => x.tgl.startsWith(m)).reduce((a,b)=>a+b.total,0);
-            const bM = db_biaya.filter(x => x.tgl.startsWith(m)).reduce((a,b)=>a+b.nominal,0);
-            document.getElementById('res-bulanan').innerHTML = `Laba: Rp ${(oM-bM).toLocaleString()}`;
-        }
-    }
-
-    function cetakLaporan(tipe) {
-        const isi = (tipe === 'Harian') ? document.getElementById('res-harian').innerText : document.getElementById('res-bulanan').innerText;
-        buatPDF("Laporan_"+tipe, [`Laporan ${tipe}`, isi]);
-    }
-
-    function exportExcel() {
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db_trx), "Transaksi");
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(db_biaya), "Biaya");
-        XLSX.writeFile(wb, "Backup_BUMDes.xlsx");
-    }
-
-    function importExcel() {
-        const f = document.getElementById('file-import').files[0];
-        if(!f) return alert("Pilih file!");
-        const r = new FileReader();
-        r.onload = (e) => {
-            const wb = XLSX.read(new Uint8Array(e.target.result), {type: 'array'});
-            db_trx = XLSX.utils.sheet_to_json(wb.Sheets.Transaksi) || [];
-            db_biaya = XLSX.utils.sheet_to_json(wb.Sheets.Biaya) || [];
-            localStorage.setItem('db_final_v21_trx', JSON.stringify(db_trx));
-            localStorage.setItem('db_final_v21_biaya', JSON.stringify(db_biaya));
-            alert("Berhasil!"); location.reload();
-        };
-        r.readAsArrayBuffer(f);
-    }
-
-    function resetData() { if(confirm("Hapus semua?")) { localStorage.clear(); location.reload(); } }
-</script>
-</body>
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e8ff17770b47d45',t:'MTc3NTYzNzM3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
